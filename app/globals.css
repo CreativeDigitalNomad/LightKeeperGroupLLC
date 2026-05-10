@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                              */
+/* ------------------------------------------------------------------ */
+:root {
+  --color-ink: #0a1628;
+  --color-ink-deep: #050b18;
+  --color-beam: #f5b84d;
+  --color-beam-warm: #ec9a2b;
+  --color-sand: #faf6ec;
+  color-scheme: dark;
+}
+
+html, body {
+  background: var(--color-ink-deep);
+  color: var(--color-sand);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: rgba(245, 184, 77, 0.35);
+  color: #fff;
+}
+
+/* Subtle film-grain overlay on the whole site */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reusable bits                                                     */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Decorative bracket corners on key cards / forms */
+  .bracket-frame {
+    position: relative;
+  }
+  .bracket-frame::before,
+  .bracket-frame::after,
+  .bracket-frame > .bracket-tl,
+  .bracket-frame > .bracket-br {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(245, 184, 77, 0.55);
+    border-style: solid;
+  }
+  .bracket-frame::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1px 0 0 1px;
+  }
+  .bracket-frame::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 1px 1px 0;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] tracking-widest2 uppercase text-beam-300/90;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-full px-6 py-3 font-mono uppercase tracking-wider2 text-[12px]
+           bg-beam-300 text-ink-950 hover:bg-beam-200 transition-colors
+           border border-beam-300;
+  }
+  .btn-cta {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-md px-5 py-2.5 font-mono uppercase tracking-wider2 text-[11px] font-semibold
+           bg-sunset-500 text-white hover:bg-sunset-600 transition-colors
+           shadow-[0_6px_18px_-6px_rgba(249,115,22,0.55)];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-full px-6 py-3 font-mono uppercase tracking-wider2 text-[12px]
+           border border-beam-300/60 text-beam-200 hover:bg-beam-300/10
+           transition-colors;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-full px-5 py-2.5 font-mono uppercase tracking-wider2 text-[11px]
+           border border-sand-50/20 text-sand-50 hover:border-beam-300/60
+           hover:text-beam-200 transition-colors;
+  }
+
+  /* Pill-shaped trust badge over photo hero */
+  .pill-badge {
+    @apply inline-flex items-center gap-2 rounded-full
+           px-4 py-2 text-[12px] font-medium
+           bg-white/10 backdrop-blur-md border border-white/20
+           text-white;
+  }
+  .pill-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: theme("colors.sunset.400");
+    box-shadow: 0 0 0 3px rgba(251, 115, 50, 0.20);
+  }
+
+  /* Hero photo container: prefers /public/hero.jpg, falls back to sunset gradient */
+  .hero-photo {
+    background-image:
+      linear-gradient(180deg, rgba(8,15,28,0.30) 0%, rgba(8,15,28,0.40) 50%, rgba(8,15,28,0.85) 100%),
+      url("/hero.jpg"),
+      linear-gradient(180deg, #1d1208 0%, #4a2716 18%, #b1532a 42%, #e08646 58%, #6e4426 78%, #1a1108 100%);
+    background-size: cover, cover, cover;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+  }
+
+  .card {
+    @apply rounded-sm border border-sand-50/10 bg-ink-800/40 backdrop-blur
+           p-6 md:p-8;
+  }
+
+  .hr-dotted {
+    background-image: linear-gradient(
+      90deg,
+      rgba(245, 184, 77, 0.4) 0 6px,
+      transparent 6px 12px
+    );
+    background-size: 12px 1px;
+    background-repeat: repeat-x;
+    background-position: 0 50%;
+    height: 1px;
+    border: 0;
+  }
+
+  /* Lighthouse beam glow */
+  .beam-glow {
+    background: radial-gradient(
+      circle at 50% 35%,
+      rgba(245, 184, 77, 0.55) 0%,
+      rgba(245, 184, 77, 0.18) 25%,
+      rgba(245, 184, 77, 0) 60%
+    );
+    filter: blur(10px);
+  }
+
+  /* Google Maps Extended Component Library — themed to match the site */
+  .lk-place-picker {
+    /* gmpx design tokens (consumed by the place-picker shadow DOM) */
+    --gmpx-color-surface: #0f1d34;
+    --gmpx-color-on-surface: #faf6ec;
+    --gmpx-color-on-surface-variant: rgba(241, 235, 217, 0.75);
+    --gmpx-color-primary: #f5b84d;
+    --gmpx-color-outline: rgba(250, 246, 236, 0.18);
+    --gmpx-font-family-base: var(--font-body), system-ui, sans-serif;
+    --gmpx-font-family-headings: var(--font-display), Georgia, serif;
+    --gmpx-font-size-base: 1rem;
+    --gmpx-hairline-color: rgba(245, 184, 77, 0.28);
+    display: block;
+    width: 100%;
+  }
+  /* The shadow-DOM wrapper isn't fully styleable from outside; we set the
+     host background to transparent and rely on the form card's bg for color. */
+  .lk-place-picker::part(input),
+  .lk-place-picker::part(picker) {
+    background: transparent !important;
+  }
+
+  /* Themed map preview — same dark palette as the rest of the site */
+  .lk-map {
+    --gmpx-color-surface: #0a1628;
+    background: #0a1628;
+  }
+}
